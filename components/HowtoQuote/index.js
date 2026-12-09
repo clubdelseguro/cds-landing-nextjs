@@ -93,6 +93,11 @@ export const HowToQuote = () => {
                         Ver mi póliza
                     </div>
                 </Link>
+                <Link href="/revisar-geolocalizacion" style={{ textDecoration: 'none' }}>
+                    <div className={`${styles.button} ${styles.buttonWide}`}>
+                        Revisar mi geolocalización
+                    </div>
+                </Link>
             </div>
         </div >
     )
