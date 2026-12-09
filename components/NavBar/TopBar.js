@@ -81,6 +81,9 @@ export const TopBar = ({ centerSocial = false }) => {
                 Pagar Aqui
               </Link>
             </div>
+            <Link href="/revisar-geolocalizacion" className={styles.geoLink}>
+              Revisar mi geolocalización
+            </Link>
             <div className={styles.item2}>
               <a
                 href="https://cotizador.clubdelseguro.cl/?utm_campaign=cds-landing"
