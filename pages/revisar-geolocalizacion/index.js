@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { NavBar } from '../../components/NavBar';
 import { CotizaAhoraConNosotros } from '../../components/CotizaAhoraConNosotros';
@@ -29,10 +29,29 @@ const validarRut = (rutCompleto) => {
     return dvFinal === dv;
 };
 
+const esUrlDelMapa = (url) => {
+    if (typeof url !== 'string' || !url) return false;
+    try {
+        return new URL(url).origin === 'https://trackercds.clubdelseguro.cl';
+    } catch (err) {
+        return false;
+    }
+};
+
 export default function RevisarGeolocalizacion() {
     const [rut, setRut] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [mapaUrl, setMapaUrl] = useState('');
+
+    useEffect(() => {
+        if (!mapaUrl) return undefined;
+        document.body.classList.add('geolocalizacion-mapa');
+        window.scrollTo(0, 0);
+        return () => {
+            document.body.classList.remove('geolocalizacion-mapa');
+        };
+    }, [mapaUrl]);
 
     const consultar = async () => {
         if (!validarRut(rut)) {
@@ -42,6 +61,7 @@ export default function RevisarGeolocalizacion() {
 
         setLoading(true);
         setError('');
+        setMapaUrl('');
 
         try {
             const response = await fetch('/api/geotag', {
@@ -51,8 +71,13 @@ export default function RevisarGeolocalizacion() {
             });
             const data = await response.json().catch(() => ({}));
 
+            if (response.status === 200 && esUrlDelMapa(data.url)) {
+                setMapaUrl(data.url);
+                return;
+            }
+
             if (response.status === 200) {
-                window.location.assign('https://vpgeotag.cl');
+                setError('No se pudo abrir la geolocalización');
                 return;
             }
 
@@ -63,6 +88,34 @@ export default function RevisarGeolocalizacion() {
             setLoading(false);
         }
     };
+
+    if (mapaUrl) {
+        return (
+            <div style={{ width: '100%', minHeight: '100vh', backgroundColor: '#ffffff' }}>
+                <Head>
+                    <title>Revisar mi geolocalización | Club del Seguro</title>
+                </Head>
+                <style>{`
+                    body.geolocalizacion-mapa .navbar { position: relative !important; top: auto !important; }
+                    body.geolocalizacion-mapa .contenido { margin-bottom: 0 !important; }
+                    body.geolocalizacion-mapa .App > .root { display: none !important; }
+                `}</style>
+                <NavBar />
+                <iframe
+                    id="mapa-geolocalizacion"
+                    title="Geolocalización del asegurado"
+                    src={mapaUrl}
+                    style={{
+                        width: '100%',
+                        height: '65vh',
+                        border: 'none',
+                        display: 'block',
+                        backgroundColor: '#f4f4f4',
+                    }}
+                />
+            </div>
+        );
+    }
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
@@ -92,6 +145,7 @@ export default function RevisarGeolocalizacion() {
                                         onChange={(event) => {
                                             setRut(formatearRut(event.target.value));
                                             setError('');
+                                            setMapaUrl('');
                                         }}
                                         onKeyDown={(event) => {
                                             if (event.key === 'Enter' && !loading && rut.trim()) consultar();

@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const response = await fetch("https://api.dev.clubdelseguro.cl/api/proposals/geotag", {
+    const response = await fetch("https://api.clubdelseguro.cl/api/proposals/geotag", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
