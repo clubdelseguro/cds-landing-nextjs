@@ -69,6 +69,23 @@
     position: relative;
 }
 
+.geoLink {
+    flex: 1.35 1 0;
+    min-width: 0;
+    height: 100%;
+    background-color: #111111;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 11px;
+    line-height: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
+    padding: 0 8px;
+}
+
 .item2 {
     flex: 1 1 0;
     min-width: 0;
